@@ -1,13 +1,21 @@
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
+
+class InvalidCapacityException extends Exception {
+
+    public InvalidCapacityException(String message) {
+        super(message);
+    }
+}
 
 
-class Bogie {
+class PassengerBogie {
     String name;
     int capacity;
 
-    Bogie(String name, int capacity) {
+
+    PassengerBogie(String name, int capacity) throws InvalidCapacityException {
+        if (capacity <= 0) {
+            throw new InvalidCapacityException("Capacity must be greater than zero");
+        }
         this.name = name;
         this.capacity = capacity;
     }
@@ -17,56 +25,22 @@ public class TrainConsistManagementApp {
 
     public static void main(String[] args) {
 
-        System.out.println("UC13 - Performance Comparison (Loops vs Streams)");
-        System.out.println("=================================================");
+        System.out.println("UC14 - Handle Invalid Bogie Capacity (Custom Exception)");
+        System.out.println("========================================================");
+
+        try {
+
+            PassengerBogie b1 = new PassengerBogie("Sleeper", 72);
+            System.out.println("Created Bogie: " + b1.name + " -> " + b1.capacity);
 
 
-        List<Bogie> bogies = new ArrayList<>();
+            PassengerBogie b2 = new PassengerBogie("AC Chair", 0);
+            System.out.println("Created Bogie: " + b2.name + " -> " + b2.capacity);
 
-        for (int i = 0; i < 100000; i++) {
-            bogies.add(new Bogie("Sleeper", 72));
-            bogies.add(new Bogie("AC Chair", 56));
-            bogies.add(new Bogie("General", 90));
-            bogies.add(new Bogie("First Class", 24));
+        } catch (InvalidCapacityException e) {
+            System.out.println("\nException Occurred: " + e.getMessage());
         }
 
-
-        long startLoop = System.nanoTime();
-
-        List<Bogie> loopResult = new ArrayList<>();
-        for (Bogie b : bogies) {
-            if (b.capacity > 60) {
-                loopResult.add(b);
-            }
-        }
-
-        long endLoop = System.nanoTime();
-        long loopTime = endLoop - startLoop;
-
-
-        long startStream = System.nanoTime();
-
-        List<Bogie> streamResult = bogies.stream()
-                .filter(b -> b.capacity > 60)
-                .collect(Collectors.toList());
-
-        long endStream = System.nanoTime();
-        long streamTime = endStream - startStream;
-
-
-        System.out.println("\nFiltered Bogies Count (Loop): " + loopResult.size());
-        System.out.println("Filtered Bogies Count (Stream): " + streamResult.size());
-
-        System.out.println("\nExecution Time (Loop): " + loopTime + " ns");
-        System.out.println("Execution Time (Stream): " + streamTime + " ns");
-
-
-        if (loopResult.size() == streamResult.size()) {
-            System.out.println("\nResult: Both approaches produce SAME output ✅");
-        } else {
-            System.out.println("\nResult: Mismatch in outputs ❌");
-        }
-
-        System.out.println("\nUC13 performance comparison completed...");
+        System.out.println("\nUC14 validation completed...");
     }
 }
